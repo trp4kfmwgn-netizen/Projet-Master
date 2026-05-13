@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionnaire Vélo Femme</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --coral: #E8533A;
+    --coral-light: #FDF0ED;
+    --coral-mid: #F4A090;
+    --dark: #1A1A1A;
+    --mid: #5A5A5A;
+    --light: #F7F5F2;
+    --white: #FFFFFF;
+    --border: #E8E2DC;
+    --selected-bg: #FDF0ED;
+    --selected-border: #E8533A;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--light);
+    color: var(--dark);
+    min-height: 100vh;
+    padding: 0;
+  }
+
+  .hero {
+    background: var(--dark);
+    padding: 48px 32px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    background: var(--coral);
+    opacity: 0.12;
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 40px;
+    width: 140px; height: 140px;
+    border-radius: 50%;
+    background: var(--coral-mid);
+    opacity: 0.15;
+  }
+
+  .hero-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--coral-mid);
+    border: 1px solid rgba(240,160,144,0.4);
+    padding: 5px 12px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 42px);
+    color: var(--white);
+    line-height: 1.15;
+    margin-bottom: 14px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .hero h1 em {
+    color: var(--coral-mid);
+    font-style: italic;
+  }
+
+  .hero p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.6;
+    max-width: 420px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .progress-bar-wrap {
+    background: rgba(255,255,255,0.1);
+    height: 3px;
+    border-radius: 2px;
+    margin-top: 28px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: var(--coral);
+    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+
+  .progress-label {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 8px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .form-body {
+    padding: 32px 24px 80px;
+    max-width: 580px;
+    margin: 0 auto;
+  }
+
+  .step { display: none; animation: fadeUp 0.35s ease both; }
+  .step.active { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .step-number {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--coral);
+    margin-bottom: 8px;
+  }
+
+  .step-question {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(18px, 3.5vw, 24px);
+    color: var(--dark);
+    line-height: 1.35;
+    margin-bottom: 6px;
+  }
+
+  .step-hint {
+    font-size: 13px;
+    color: var(--mid);
+    margin-bottom: 24px;
+    line-height: 1.5;
+  }
+
+  .options-grid {
+    display: grid;
+    gap: 10px;
+  }
+
+  .options-grid.col2 { grid-template-columns: 1fr 1fr; }
+
+  .option-btn {
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--dark);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.18s ease;
+    line-height: 1.4;
+  }
+
+  .option-btn:hover {
+    border-color: var(--coral-mid);
+    background: var(--coral-light);
+  }
+
+  .option-btn.selected {
+    border-color: var(--selected-border);
+    background: var(--selected-bg);
+    color: var(--coral);
+    font-weight: 500;
+  }
+
+  .option-emoji {
+    display: block;
+    font-size: 20px;
+    margin-bottom: 6px;
+  }
+
+  .text-input {
+    width: 100%;
+    background: var(--white);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    color: var(--dark);
+    outline: none;
+    resize: none;
+    transition: border-color 0.18s;
+    line-height: 1.5;
+  }
+
+  .text-input:focus { border-color: var(--coral); }
+  .text-input::placeholder { color: #BCBCBC; }
+
+  .range-wrap { margin: 8px 0 4px; }
+
+  input[type=range] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    outline: none;
+  }
+
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--coral);
+    cursor: pointer;
+    border: 3px solid white;
+    box-shadow: 0 1px 6px rgba(232,83,58,0.3);
+  }
+
+  .range-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--mid);
+    margin-top: 10px;
+  }
+
+  .range-value {
+    text-align: center;
+    font-size: 22px;
+    font-family: 'Playfair Display', serif;
+    color: var(--coral);
+    margin: 12px 0 4px;
+  }
+
+  .nav-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 28px;
+    align-items: center;
+  }
+
+  .btn-next {
+    background: var(--coral);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 14px 32px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    flex: 1;
+  }
+
+  .btn-next:hover { background: #D4452D; transform: translateY(-1px); }
+  .btn-next:active { transform: translateY(0); }
+  .btn-next:disabled { background: #DDD; cursor: not-allowed; transform: none; }
+
+  .btn-back {
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    padding: 14px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    color: var(--mid);
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+
+  .btn-back:hover { border-color: var(--dark); color: var(--dark); }
+
+  .skip-link {
+    font-size: 13px;
+    color: var(--mid);
+    cursor: pointer;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    margin-left: auto;
+    flex-shrink: 0;
+  }
+
+  .skip-link:hover { color: var(--dark); }
+
+  /* Merci */
+  .thank-you { display: none; text-align: center; padding: 40px 0; }
+  .thank-you.active { display: block; animation: fadeUp 0.5s ease both; }
+
+  .ty-circle {
+    width: 80px; height: 80px;
+    background: var(--coral-light);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 24px;
+    font-size: 36px;
+  }
+
+  .ty-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: var(--dark);
+    margin-bottom: 12px;
+  }
+
+  .ty-sub {
+    font-size: 15px;
+    color: var(--mid);
+    line-height: 1.6;
+    max-width: 340px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 420px) {
+    .options-grid.col2 { grid-template-columns: 1fr; }
+    .hero { padding: 36px 20px 32px; }
+    .form-body { padding: 24px 16px 60px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-tag">✦ Projet cyclisme féminin</div>
+  <h1>2 minutes pour <em>changer</em> l'équipement vélo féminin</h1>
+  <p>Quelques questions pour mieux comprendre ce dont les femmes ont vraiment besoin sur le vélo. Anonyme, sans engagement.</p>
+  <div class="progress-bar-wrap">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-label" id="progressLabel">Question 1 sur 7</div>
+</div>
+
+<div class="form-body">
+
+  <!-- Q1 : Profil -->
+  <div class="step active" id="step-1">
+    <div class="step-number">Question 1</div>
+    <div class="step-question">Ton rapport au vélo en ce moment ?</div>
+    <div class="step-hint">Choisis ce qui te ressemble le plus.</div>
+    <div class="options-grid">
+      <button class="option-btn" onclick="select(this, 1)">
+        <span class="option-emoji">🌱</span>
+        Ça m'attire mais je n'ai pas encore sauté le pas
+      </button>
+      <button class="option-btn" onclick="select(this, 1)">
+        <span class="option-emoji">🚴</span>
+        Je viens de commencer (moins de 6 mois)
+      </button>
+      <button class="option-btn" onclick="select(this, 1)">
+        <span class="option-emoji">💪</span>
+        Je roule régulièrement depuis plus d'un an
+      </button>
+      <button class="option-btn" onclick="select(this, 1)">
+        <span class="option-emoji">🏆</span>
+        Je suis cycliste confirmée / compétitrice
+      </button>
+    </div>
+    <div class="nav-row">
+      <button class="btn-next" id="next-1" onclick="nextStep(1)" disabled>Continuer →</button>
+    </div>
+  </div>
+
+  <!-- Q2 : Frustration équipement -->
+  <div class="step" id="step-2">
+    <div class="step-number">Question 2</div>
+    <div class="step-question">Quand tu penses à t'équiper pour le vélo, qu'est-ce qui te complique la vie ?</div>
+    <div class="step-hint">Plusieurs réponses possibles.</div>
+    <div class="options-grid">
+      <button class="option-btn" onclick="selectMulti(this, 2)">Je ne sais pas par où commencer</button>
+      <button class="option-btn" onclick="selectMulti(this, 2)">Les prix sont trop élevés pour ce que c'est</button>
+      <button class="option-btn" onclick="selectMulti(this, 2)">Difficile de trouver ma taille</button>
+      <button class="option-btn" onclick="selectMulti(this, 2)">Les modèles "femme" ne sont pas vraiment adaptés</button>
+      <button class="option-btn" onclick="selectMulti(this, 2)">Le design / les coloris ne me plaisent pas</button>
+      <button class="option-btn" onclick="selectMulti(this, 2)">Pas de problème particulier</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="prevStep(2)">←</button>
+      <button class="btn-next" id="next-2" onclick="nextStep(2)" disabled>Continuer →</button>
+    </div>
+  </div>
+
+  <!-- Q3 : Budget cuissard -->
+  <div class="step" id="step-3">
+    <div class="step-number">Question 3</div>
+    <div class="step-question">Pour un cuissard vélo de qualité, quel budget te semblerait juste ?</div>
+    <div class="step-hint">Glisse le curseur selon ce que tu serais prête à mettre.</div>
+    <div class="range-value" id="rangeVal">80 €</div>
+    <div class="range-wrap">
+      <input type="range" min="30" max="200" value="80" step="5" id="budgetRange" oninput="updateRange(this.value)">
+    </div>
+    <div class="range-labels">
+      <span>30 €</span>
+      <span>200 €+</span>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="prevStep(3)">←</button>
+      <button class="btn-next" onclick="nextStep(3)">Continuer →</button>
+    </div>
+  </div>
+
+  <!-- Q4 : Ce qu'elle regarde en 1er -->
+  <div class="step" id="step-4">
+    <div class="step-number">Question 4</div>
+    <div class="step-question">Quand tu choisis une tenue vélo, qu'est-ce qui compte le plus pour toi ?</div>
+    <div class="step-hint">Choisis ta priorité numéro 1.</div>
+    <div class="options-grid col2">
+      <button class="option-btn" onclick="select(this, 4)">
+        <span class="option-emoji">🩳</span>
+        Le confort & le chamois
+      </button>
+      <button class="option-btn" onclick="select(this, 4)">
+        <span class="option-emoji">💰</span>
+        Le prix
+      </button>
+      <button class="option-btn" onclick="select(this, 4)">
+        <span class="option-emoji">🎨</span>
+        Le design & les couleurs
+      </button>
+      <button class="option-btn" onclick="select(this, 4)">
+        <span class="option-emoji">🌿</span>
+        La fabrication & les matériaux
+      </button>
+      <button class="option-btn" onclick="select(this, 4)" style="grid-column: span 2">
+        <span class="option-emoji">⭐</span>
+        Les avis & recommandations
+      </button>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="prevStep(4)">←</button>
+      <button class="btn-next" id="next-4" onclick="nextStep(4)" disabled>Continuer →</button>
+    </div>
+  </div>
+
+  <!-- Q5 : Où elle achète -->
+  <div class="step" id="step-5">
+    <div class="step-number">Question 5</div>
+    <div class="step-question">Où tu achètes (ou tu achèterais) tes vêtements vélo ?</div>
+    <div class="step-hint">Plusieurs réponses possibles.</div>
+    <div class="options-grid">
+      <button class="option-btn" onclick="selectMulti(this, 5)">Decathlon / grande surface sport</button>
+      <button class="option-btn" onclick="selectMulti(this, 5)">Magasin spécialisé vélo</button>
+      <button class="option-btn" onclick="selectMulti(this, 5)">Site de la marque directement</button>
+      <button class="option-btn" onclick="selectMulti(this, 5)">Amazon / marketplace</button>
+      <button class="option-btn" onclick="selectMulti(this, 5)">Sur recommandation d'une amie / club</button>
+      <button class="option-btn" onclick="selectMulti(this, 5)">Instagram / réseaux sociaux</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="prevStep(5)">←</button>
+      <button class="btn-next" id="next-5" onclick="nextStep(5)" disabled>Continuer →</button>
+    </div>
+  </div>
+
+  <!-- Q6 : Réaction à la promesse -->
+  <div class="step" id="step-6">
+    <div class="step-number">Question 6</div>
+    <div class="step-question">Une marque propose un cuissard féminin vraiment adapté à ta morphologie, à moins de 100 €. Ta réaction ?</div>
+    <div class="step-hint">Sois honnête, c'est ce qui nous aide le plus.</div>
+    <div class="options-grid">
+      <button class="option-btn" onclick="select(this, 6)">😍 Je l'achète sans hésiter</button>
+      <button class="option-btn" onclick="select(this, 6)">🤔 Je serais intéressée mais je chercherais des avis d'abord</button>
+      <button class="option-btn" onclick="select(this, 6)">😐 Je préfère une marque connue même plus chère</button>
+      <button class="option-btn" onclick="select(this, 6)">🙅 Moins de 100€ me ferait douter de la qualité</button>
+    </div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="prevStep(6)">←</button>
+      <button class="btn-next" id="next-6" onclick="nextStep(6)" disabled>Continuer →</button>
+    </div>
+  </div>
+
+  <!-- Q7 : Mot libre -->
+  <div class="step" id="step-7">
+    <div class="step-number">Question 7 — Dernière !</div>
+    <div class="step-question">Si tu pouvais changer une chose dans l'équipement vélo féminin, ce serait quoi ?</div>
+    <div class="step-hint">Écris ce qui te vient, même une phrase courte. C'est la question la plus utile pour nous.</div>
+    <textarea class="text-input" id="freeText" rows="4" placeholder="Ex : que les tailles soient plus réalistes, que les couleurs soient moins criardes, que le chamois tienne vraiment..."></textarea>
+    <div class="nav-row">
+      <button class="btn-back" onclick="prevStep(7)">←</button>
+      <button class="btn-next" onclick="submitForm()">Envoyer mes réponses →</button>
+      <span class="skip-link" onclick="submitForm()">Passer</span>
+    </div>
+  </div>
+
+  <!-- Merci -->
+  <div class="thank-you" id="thankyou">
+    <div class="ty-circle">🙏</div>
+    <div class="ty-title">Merci beaucoup !</div>
+    <p class="ty-sub">Tes réponses vont vraiment nous aider à créer quelque chose d'utile. Si tu veux être la première informée quand le projet avance, parle-en autour de toi 🚴‍♀️</p>
+  </div>
+
+</div>
+
+<script>
+  const TOTAL = 7;
+  let currentStep = 1;
+  const answers = {};
+  const multiSelected = { 2: new Set(), 5: new Set() };
+
+  function updateProgress() {
+    const pct = ((currentStep - 1) / TOTAL) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = currentStep <= TOTAL
+      ? 'Question ' + currentStep + ' sur ' + TOTAL
+      : 'Terminé !';
+  }
+
+  function select(btn, step) {
+    const opts = document.querySelectorAll('#step-' + step + ' .option-btn');
+    opts.forEach(o => o.classList.remove('selected'));
+    btn.classList.add('selected');
+    answers[step] = btn.textContent.trim();
+    const nextBtn = document.getElementById('next-' + step);
+    if (nextBtn) nextBtn.disabled = false;
+  }
+
+  function selectMulti(btn, step) {
+    btn.classList.toggle('selected');
+    const key = btn.textContent.trim();
+    if (btn.classList.contains('selected')) multiSelected[step].add(key);
+    else multiSelected[step].delete(key);
+    answers[step] = [...multiSelected[step]];
+    const nextBtn = document.getElementById('next-' + step);
+    if (nextBtn) nextBtn.disabled = multiSelected[step].size === 0;
+  }
+
+  function updateRange(val) {
+    document.getElementById('rangeVal').textContent = val >= 200 ? '200 €+' : val + ' €';
+    answers[3] = val;
+  }
+
+  function nextStep(from) {
+    document.getElementById('step-' + from).classList.remove('active');
+    currentStep = from + 1;
+    const next = document.getElementById('step-' + currentStep);
+    if (next) { next.classList.add('active'); updateProgress(); }
+  }
+
+  function prevStep(from) {
+    document.getElementById('step-' + from).classList.remove('active');
+    currentStep = from - 1;
+    const prev = document.getElementById('step-' + currentStep);
+    if (prev) { prev.classList.add('active'); updateProgress(); }
+  }
+
+  function submitForm() {
+    answers[7] = document.getElementById('freeText').value;
+    document.getElementById('step-7').classList.remove('active');
+    document.getElementById('thankyou').classList.add('active');
+    document.getElementById('progressFill').style.width = '100%';
+    document.getElementById('progressLabel').textContent = 'Terminé — merci ! ✓';
+    console.log('Réponses collectées :', answers);
+  }
+
+  updateProgress();
+  answers[3] = 80;
+</script>
+</body>
+</html>
